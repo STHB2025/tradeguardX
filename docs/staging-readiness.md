@@ -6,6 +6,8 @@ Status is **REQUIRES JACKSON'S APPROVAL**. No staging resources or public endpoi
 
 Use a Render Docker web service and a paid managed PostgreSQL instance in the same region. The existing Dockerfile listens on port 8000. Use the Render-generated address. The earlier small-instance estimate was $13.30 per month before storage growth, bandwidth and taxes, approximately R236 at R17.71 per dollar. Confirm current pricing and the selected region before approval. Recovery instances can add charges. See [Render pricing](https://render.com/pricing).
 
+The proposed starting plans are `0.5c-512mb` for the web service and `0.1c-256mb` for PostgreSQL. With 1 GB of database storage, the illustrative monthly total is $7 + $6 + $0.30. Render's default disk size for a new paid database can be larger, so confirm the selected disk size and total in the dashboard. Frankfurt is a candidate region for evaluation. Render also lists Oregon, Ohio, Virginia and Singapore, with no South African region listed. Jackson must approve the region and spending limit before provisioning. See [Render regions](https://render.com/docs/regions) and the [Blueprint reference](https://render.com/docs/blueprint-spec).
+
 ## Before provisioning
 
 - Obtain Jackson's approval for the provider, region, budget and any recovery resources.
