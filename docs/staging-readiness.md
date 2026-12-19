@@ -15,8 +15,8 @@ Use a Render Docker web service and a paid managed PostgreSQL instance in the sa
 
 ## After approval
 
-1. Create the database and Docker web service for staging only. Keep automatic deployment disabled until the release process is approved.
-2. Deploy the selected commit and run `alembic upgrade head` followed by `alembic current` in the staging application environment. Record the results. No schema revisions exist yet.
+1. Create the database and paid Docker web service for staging only. Keep automatic deployment disabled until the release process is approved. Set the HTTP health check path to `/ready` and the pre-deploy command to `alembic upgrade head`.
+2. Deploy the selected commit and verify the pre-deploy command succeeded. Run `alembic current` in the staging application environment and record the results. No schema revisions exist yet.
 3. Check the generated HTTPS address at `/live` and `/ready`. Both should return HTTP 200 with the documented JSON. Review deployment and application logs for startup failures.
 4. Record the URL, commit, migration output and verification time. Confirm the previous successful deploy is available for rollback.
 5. Review the recovery procedure in [database-operations.md](database-operations.md). Obtain approval before creating a recovery instance and record any restore verification separately.

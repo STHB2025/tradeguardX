@@ -12,9 +12,9 @@ Copy `.env.example` to `.env` and run `docker compose up --build`. Check `http:/
 
 Use one Render Docker web service connected to one managed PostgreSQL instance. Use the provider-generated HTTPS address. Run `alembic upgrade head` against the staging database before verifying the new application revision. Provider setup and charges require Jackson's approval. The repository currently has no schema revisions.
 
-After approval, connect `STHB2025/tradeguardX` and select `main`, Docker, and the staging database. Configure the variables described in [environment-configuration.md](environment-configuration.md). Deploy the selected commit and record its SHA from the deployment history. Run migrations using the application image or an available provider shell. Check `/live` and `/ready` on the generated URL, and inspect the deployment and application logs. Record the results and URL. Follow [rollback.md](rollback.md) if verification fails.
+After approval, connect `STHB2025/tradeguardX` and select `main` and Docker. Configure the variables described in [environment-configuration.md](environment-configuration.md). For the paid web service, set the pre-deploy command to `alembic upgrade head` and the HTTP health check path to `/ready`. The container listens on port 8000. Deploy the selected commit and record its SHA from the deployment history. Check `/live` and `/ready` on the generated URL, and inspect the deployment and application logs. Record the results and URL. Follow [rollback.md](rollback.md) if verification fails.
 
-CI runs migrations against a temporary PostgreSQL service, runs tests and builds the image on pull requests and pushes to `main`. Provider deployment is not configured. Do not enable automatic deployment until the provider configuration and test gate have been approved.
+CI runs migrations against a temporary PostgreSQL service, runs tests, builds the image and checks container startup and readiness on pull requests and pushes to `main`. Provider deployment is not configured. Do not enable automatic deployment until the provider configuration and test gate have been approved. See [Render deployment documentation](https://render.com/docs/deploys) and [health checks](https://render.com/docs/health-checks).
 
 ## Hosting comparison
 

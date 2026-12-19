@@ -43,4 +43,12 @@ jobs:
         run: pytest
       - name: Build application image
         run: docker build --tag tradeguard:${{ github.sha }} .
+      - name: Verify container startup and database readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'docker rm --force tradeguard-smoke >/dev/null 2>&1 || true' EXIT
+          docker run --detach --name tradeguard-smoke --network host --env DATABASE_URL tradeguard:${{ github.sha }}
+          curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://localhost:8000/live
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 http://localhost:8000/ready
 
