@@ -2,6 +2,8 @@
 
 Phase 0.5 covers staging infrastructure only. No production deployment or business workflows are included. No provider resources have been provisioned.
 
+See [staging-readiness.md](staging-readiness.md) for the approval checklist and verification evidence to collect.
+
 ## Local development
 
 Copy `.env.example` to `.env` and run `docker compose up --build`. Check `http://localhost:8000/live` and `http://localhost:8000/ready`. The existing `/health` endpoint remains available. Stop with `docker compose down`.

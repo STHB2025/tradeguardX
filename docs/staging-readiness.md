@@ -1,0 +1,24 @@
+# Staging readiness
+
+Status is **REQUIRES JACKSON'S APPROVAL**. No staging resources or public endpoint have been created. Independent security assessment remains outstanding. Phase 1 and production are outside this scope.
+
+## Proposed resources and cost
+
+Use a Render Docker web service and a paid managed PostgreSQL instance in the same region. The existing Dockerfile listens on port 8000. Use the Render-generated address. The earlier small-instance estimate was $13.30 per month before storage growth, bandwidth and taxes, approximately R236 at R17.71 per dollar. Confirm current pricing and the selected region before approval. Recovery instances can add charges. See [Render pricing](https://render.com/pricing).
+
+## Before provisioning
+
+- Obtain Jackson's approval for the provider, region, budget and any recovery resources.
+- Complete the independent security assessment and resolve its findings before accepting real data.
+- Confirm the target commit has a successful CI run. Record its SHA and the intended database and service names.
+- Confirm the staging environment values described in [environment-configuration.md](environment-configuration.md).
+
+## After approval
+
+1. Create the database and Docker web service for staging only. Keep automatic deployment disabled until the release process is approved.
+2. Deploy the selected commit and run `alembic upgrade head` followed by `alembic current` in the staging application environment. Record the results. No schema revisions exist yet.
+3. Check the generated HTTPS address at `/live` and `/ready`. Both should return HTTP 200 with the documented JSON. Review deployment and application logs for startup failures.
+4. Record the URL, commit, migration output and verification time. Confirm the previous successful deploy is available for rollback.
+5. Review the recovery procedure in [database-operations.md](database-operations.md). Obtain approval before creating a recovery instance and record any restore verification separately.
+
+Follow [rollback.md](rollback.md) if verification fails. No deployment or recovery exercise has been performed for this project.
