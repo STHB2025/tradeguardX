@@ -10,6 +10,18 @@ from app.core.database import engine
 app = FastAPI(title=settings.app_name, version="0.1.0")
 
 
+@app.get("/live", tags=["health"])
+def liveness_check() -> dict[str, str]:
+    """Report whether the API process is responding."""
+    return {"status": "ok"}
+
+
+@app.get("/ready", tags=["health"])
+def readiness_check() -> dict[str, str]:
+    """Report whether the API can reach PostgreSQL."""
+    return health_check()
+
+
 @app.get("/health", tags=["health"])
 def health_check() -> dict[str, str]:
     """Report API and PostgreSQL readiness without exposing connection details."""
