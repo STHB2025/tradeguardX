@@ -51,7 +51,7 @@ jobs:
           docker run --detach --name tradeguard-smoke --network host --env DATABASE_URL tradeguard:${{ github.sha }}
           curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 http://localhost:8000/live
           curl --fail --silent --show-error --retry 10 --retry-delay 1 http://localhost:8000/ready
-          docker stop --time 10 tradeguard-smoke
+          docker stop --timeout 10 tradeguard-smoke
           test "$(docker inspect --format '{{.State.Running}}' tradeguard-smoke)" = false
           exit_code="$(docker inspect --format '{{.State.ExitCode}}' tradeguard-smoke)"
           case "$exit_code" in
