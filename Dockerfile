@@ -7,6 +7,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY app ./app
+COPY tests ./tests
 COPY alembic.ini ./
 COPY migrations ./migrations
 

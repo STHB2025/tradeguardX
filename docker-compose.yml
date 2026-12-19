@@ -26,6 +26,31 @@ services:
     ports:
       - "8000:8000"
 
+  test-db:
+    profiles: [test]
+    image: postgres:16.16
+    environment:
+      POSTGRES_DB: tradeguard_test
+      POSTGRES_USER: tradeguard_test
+      POSTGRES_PASSWORD: test-only-password
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradeguard_test -d tradeguard_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  test:
+    profiles: [test]
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://tradeguard_test:test-only-password@test-db:5432/tradeguard_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic upgrade head && pytest"]
+
 volumes:
   postgres_data:
 

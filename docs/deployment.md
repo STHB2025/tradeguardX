@@ -1,6 +1,6 @@
 # Deployment
 
-Phase 0.5 covers staging infrastructure only. No production deployment or business workflows are included. No provider resources have been provisioned.
+The demo branch adds a synthetic trade-review workflow. No provider resources have been provisioned. Hosting requires Jackson's approval and an independent review of the outstanding security requirements.
 
 See [staging-readiness.md](staging-readiness.md) for the approval checklist and verification evidence to collect.
 
@@ -10,9 +10,9 @@ Copy `.env.example` to `.env` and run `docker compose up --build`. Check `http:/
 
 ## Proposed staging architecture
 
-Use one Render Docker web service connected to one managed PostgreSQL instance. Use the provider-generated HTTPS address. Run `alembic upgrade head` against the staging database before verifying the new application revision. Provider setup and charges require Jackson's approval. The repository currently has no schema revisions.
+The proposed architecture uses one Render Docker web service connected to one managed PostgreSQL instance. Use the provider-generated HTTPS address. Run `alembic upgrade head` against the staging database before verifying the new application revision. Provider setup and charges require Jackson's approval. Revision `0001_demo` creates the demo tables.
 
-After approval, connect `STHB2025/tradeguardX` and select `main` and Docker. Configure the variables described in [environment-configuration.md](environment-configuration.md). For the paid web service, set the pre-deploy command to `alembic upgrade head` and the HTTP health check path to `/ready`. The container listens on port 8000. Deploy the selected commit and record its SHA from the deployment history. Check `/live` and `/ready` on the generated URL, and inspect the deployment and application logs. Record the results and URL. Follow [rollback.md](rollback.md) if verification fails.
+After approval, connect `STHB2025/tradeguardX` and select the approved demo commit and Docker. Configure the variables described in [environment-configuration.md](environment-configuration.md). For the paid web service, set the pre-deploy command to `alembic upgrade head` and the HTTP health check path to `/ready`. The container listens on port 8000. Deploy the selected commit and record its SHA from the deployment history. Check `/live` and `/ready` on the generated URL, and inspect the deployment and application logs. Record the results and URL. Follow [rollback.md](rollback.md) if verification fails.
 
 CI runs migrations against a temporary PostgreSQL service, runs tests, builds the image and checks container startup and readiness on pull requests and pushes to `main`. Provider deployment is not configured. Do not enable automatic deployment until the provider configuration and test gate have been approved. See [Render deployment documentation](https://render.com/docs/deploys) and [health checks](https://render.com/docs/health-checks).
 

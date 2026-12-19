@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, demo-submission]
   pull_request:
 
 permissions:
@@ -39,6 +39,9 @@ jobs:
         run: |
           alembic upgrade head
           alembic current
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
       - name: Run tests
         run: pytest
       - name: Build application image

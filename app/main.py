@@ -6,8 +6,10 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import settings
 from app.core.database import engine
+from app.demo_api import router as demo_router
 
 app = FastAPI(title=settings.app_name, version="0.1.0")
+app.include_router(demo_router)
 
 
 @app.get("/live", tags=["health"])
