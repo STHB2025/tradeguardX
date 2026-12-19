@@ -12,7 +12,7 @@ Use one Render Docker web service connected to one managed PostgreSQL instance. 
 
 After approval, connect `STHB2025/tradeguardX` and select `main`, Docker, and the staging database. Configure the variables described in [environment-configuration.md](environment-configuration.md). Deploy the selected commit and record its SHA from the deployment history. Run migrations using the application image or an available provider shell. Check `/live` and `/ready` on the generated URL, and inspect the deployment and application logs. Record the results and URL. Follow [rollback.md](rollback.md) if verification fails.
 
-CI runs tests and builds the image on pull requests and pushes to `main`. Provider deployment is not configured. Do not enable automatic deployment until the provider configuration and test gate have been approved.
+CI runs migrations against a temporary PostgreSQL service, runs tests and builds the image on pull requests and pushes to `main`. Provider deployment is not configured. Do not enable automatic deployment until the provider configuration and test gate have been approved.
 
 ## Hosting comparison
 
