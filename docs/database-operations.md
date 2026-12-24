@@ -1,6 +1,6 @@
 # Database operations
 
-The demo uses Alembic revision `0001_demo` to create trades, trade versions, preflights, check results and approval decisions. All records are synthetic. The revision can be downgraded to `base` in an isolated test database. Downgrading drops these tables and their contents.
+The demo uses Alembic revisions `0001_demo` and `0002_beacon`. The second revision creates normalized Beacon events, provider refresh state and acknowledgement records. All Beacon events in this branch come from synthetic fixtures. CI tests revisions against an isolated PostgreSQL service. Downgrading drops the associated tables and their contents.
 
 ## Schema decisions outstanding
 

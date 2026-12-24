@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, demo-submission]
+    branches: [main, demo-submission, beacon-sandbox]
   pull_request:
 
 permissions:

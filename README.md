@@ -6,6 +6,8 @@ TradeGuard is an API-first platform for helping businesses prepare, verify, prot
 
 The `demo-submission` branch contains a **synthetic, single-workspace demonstration** of trade versioning, basic preflight checks and review decisions. The existing infrastructure provides FastAPI, PostgreSQL, Alembic and CI. The demo has no banking integrations or payment execution. See [the demo guide](docs/demo.md) for examples and limitations.
 
+The `beacon-sandbox` branch adds a synthetic transaction provider and local Beacon state API. It does not connect to Investec. See [the Beacon guide](docs/beacon.md) for example scenarios.
+
 > This repository is currently public. Do not commit credentials, customer information, trade documents, or other confidential material. Values in `.env.example` are for local development only.
 
 ## Local development
@@ -46,7 +48,7 @@ Stop services with `docker compose down`. The named PostgreSQL volume persists d
 
 `DATABASE_URL` is read from the environment (and from an untracked `.env` file for local development). If you change the database credentials in `.env`, keep `DATABASE_URL` in sync. Compose supplies a local-only default when it is unset. Do not reuse the development database credentials outside a local machine.
 
-The demo schema is created by Alembic revision `0001_demo`. See [database operations](docs/database-operations.md) for migration and recovery procedures.
+The demo and Beacon schemas are created by Alembic revisions `0001_demo` and `0002_beacon`. See [database operations](docs/database-operations.md) for migration and recovery procedures.
 
 ## Phase boundary
 
