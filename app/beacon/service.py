@@ -41,7 +41,7 @@ def refresh_beacon(session: Session, provider: TransactionProvider) -> dict:
     latest: BeaconEvent | None = None
     for transaction in batch.transactions:
         values = {
-            "provider": "mock",
+            "provider": provider.provider_name,
             "provider_event_ref": transaction.provider_event_ref,
             "amount": transaction.amount,
             "currency": transaction.currency.upper(),
@@ -56,7 +56,7 @@ def refresh_beacon(session: Session, provider: TransactionProvider) -> dict:
             .on_conflict_do_nothing(constraint="uq_beacon_provider_event")
         )
         event = session.scalar(select(BeaconEvent).where(
-            BeaconEvent.provider == "mock",
+            BeaconEvent.provider == provider.provider_name,
             BeaconEvent.provider_event_ref == transaction.provider_event_ref,
         ))
         if latest is None or event.occurred_at > latest.occurred_at:

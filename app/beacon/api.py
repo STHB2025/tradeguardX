@@ -8,12 +8,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.beacon.providers import MockTransactionProvider, TransactionProvider
+from app.beacon.providers import TransactionProvider, select_beacon_provider
 from app.beacon.service import acknowledge_event, event_history, get_beacon_status, refresh_beacon
+from app.core.config import get_settings
 from app.core.database import engine
 
 router = APIRouter(prefix="/v1/beacon", tags=["Beacon demo"])
-Scenario = Literal["green", "amber", "red", "empty", "stale", "unavailable"]
+Scenario = Literal["green", "amber", "red", "empty", "stale", "unavailable", "duplicate"]
 
 
 def get_beacon_session() -> Iterator[Session]:
@@ -22,7 +23,10 @@ def get_beacon_session() -> Iterator[Session]:
 
 
 def get_mock_provider(scenario: Scenario = "green") -> TransactionProvider:
-    return MockTransactionProvider(scenario)
+    return select_beacon_provider(
+        scenario=scenario,
+        investec_adapter_enabled=get_settings().investec_sandbox_adapter_enabled,
+    )
 
 
 Database = Annotated[Session, Depends(get_beacon_session)]

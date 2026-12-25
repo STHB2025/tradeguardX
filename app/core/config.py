@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: str = (
         "postgresql+psycopg://tradeguard_dev:local-only-change-me@localhost:5432/tradeguard_dev"
     )
+    investec_sandbox_adapter_enabled: bool = False
 
     @field_validator("database_url", mode="before")
     @classmethod

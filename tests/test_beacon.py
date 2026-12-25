@@ -5,7 +5,16 @@ import pytest
 from sqlalchemy import text
 
 from app.beacon.api import get_mock_provider
-from app.beacon.providers import MockTransactionProvider
+from app.beacon.providers import (
+    InvestecAccountsResponse,
+    InvestecBalance,
+    InvestecTransaction,
+    InactiveInvestecProvider,
+    MockInvestecProvider,
+    MockTransactionProvider,
+    ProviderUnavailable,
+    select_beacon_provider,
+)
 from app.core.database import engine
 from app.main import app
 
@@ -43,6 +52,89 @@ def test_all_synthetic_beacon_states() -> None:
     unavailable = refresh("unavailable")
     assert unavailable["state"] == "UNKNOWN"
     assert "unavailable" in unavailable["message"].lower()
+
+
+def test_provider_selection_defaults_to_synthetic_and_adapter_stays_inactive() -> None:
+    provider = select_beacon_provider()
+    assert isinstance(provider, MockInvestecProvider)
+    assert provider.get_transactions().source_environment == "synthetic"
+
+    inactive = select_beacon_provider(investec_adapter_enabled=True)
+    assert isinstance(inactive, InactiveInvestecProvider)
+    with pytest.raises(ProviderUnavailable, match="not implemented"):
+        inactive.get_transactions()
+
+
+def test_investec_wire_models_validate_documented_account_shapes() -> None:
+    accounts = MockInvestecProvider().list_accounts()
+    account = accounts.data.accounts[0]
+    assert account.account_id == "SYNTHETIC-ACCOUNT-001"
+    assert account.account_name == "Synthetic Demo Account"
+
+    balance = InvestecBalance.model_validate({
+        "accountId": "SYNTHETIC-ACCOUNT-001",
+        "currentBalance": 33607.16,
+        "availableBalance": 33607.16,
+        "currency": "zar",
+    })
+    assert balance.currency == "ZAR"
+    assert str(balance.current_balance) == "33607.16"
+
+    transaction = InvestecTransaction.model_validate({
+        "accountId": "SYNTHETIC-ACCOUNT-001",
+        "type": "DEBIT",
+        "transactionType": "CardPurchases",
+        "status": "POSTED",
+        "description": "SYNTHETIC TEST",
+        "cardNumber": "000000xxxxxx0001",
+        "postedOrder": 1001,
+        "postingDate": "2026-12-18",
+        "valueDate": "2026-12-18",
+        "actionDate": "2026-12-18",
+        "transactionDate": "2026-12-18",
+        "amount": 53.6,
+        "runningBalance": 34679.66,
+    })
+    assert transaction.transaction_direction == "DEBIT"
+    assert str(transaction.amount) == "53.6"
+
+    wrapped = InvestecAccountsResponse.model_validate({
+        "data": {"accounts": [{
+            "accountId": "SYNTHETIC-ACCOUNT-002",
+            "accountNumber": "000000000002",
+            "accountName": "Synthetic Test",
+            "referenceName": "Synthetic Test",
+            "productName": "Synthetic Account",
+            "kycCompliant": True,
+            "profileId": "SYNTHETIC-PROFILE-002",
+        }]},
+        "links": {"self": "synthetic://accounts"},
+        "meta": {"totalPages": 1},
+    })
+    assert wrapped.data.accounts[0].account_id == "SYNTHETIC-ACCOUNT-002"
+
+
+def test_invalid_investec_transaction_shape_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        InvestecTransaction.model_validate({
+            "accountId": "SYNTHETIC-ACCOUNT-001",
+            "type": "OTHER",
+            "status": "POSTED",
+            "description": "SYNTHETIC TEST",
+            "postedOrder": -1,
+            "postingDate": "not-a-date",
+            "transactionDate": "2026-12-18",
+            "amount": -1,
+            "runningBalance": 0,
+        })
+
+
+def test_mock_investec_duplicate_transactions_are_deduplicated() -> None:
+    status = refresh("duplicate")
+    events = client.get("/v1/beacon/events").json()
+    matching = [event for event in events if event["event_id"] == status["event_id"]]
+    assert len(matching) == 1
+    assert matching[0]["source_environment"] == "synthetic"
 
 
 def test_duplicate_provider_event_is_stored_once() -> None:
